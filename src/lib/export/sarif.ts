@@ -33,7 +33,7 @@ export function generateSarifReport(pr: PrContext, findings: Finding[]): string 
                 text: `${f.recommendation}\n\nPoC / Reproduction:\n${f.exploitPoc}`,
               },
               properties: {
-                tags: ["security", f.category, f.owaspCategory, f.cweId],
+                tags: Array.from(new Set(["security", f.category, f.owaspCategory, f.cweId])),
                 precision: f.confidence >= 0.85 ? "high" : "medium",
               },
             })),

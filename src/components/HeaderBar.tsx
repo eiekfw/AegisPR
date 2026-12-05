@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { ShieldCheck, KeyRound, SlidersHorizontal, CheckCircle2, AlertTriangle, ExternalLink, X, Github } from "lucide-react";
 
 interface HeaderBarProps {
+  healthLoaded: boolean;
   serverKeyConfigured: boolean;
   primaryModel: string;
   fallbackModel: string;
@@ -16,6 +17,7 @@ interface HeaderBarProps {
 }
 
 export function HeaderBar({
+  healthLoaded,
   serverKeyConfigured,
   primaryModel,
   fallbackModel,
@@ -83,18 +85,28 @@ export function HeaderBar({
             className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               byokKey.trim()
                 ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20"
-                : hasKey
-                  ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20"
-                  : "border-amber-500/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20"
+                : !healthLoaded
+                  ? "border-slate-700 bg-obsidian-900 text-slate-300"
+                  : hasKey
+                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20"
+                    : "border-amber-500/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20"
             }`}
           >
-            {hasKey ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
+            {!healthLoaded && !byokKey.trim() ? (
+              <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" />
+            ) : hasKey ? (
+              <CheckCircle2 className="h-3.5 w-3.5" />
+            ) : (
+              <AlertTriangle className="h-3.5 w-3.5" />
+            )}
             <span>
               {byokKey.trim()
                 ? "BYOK Gemini Key Active"
-                : serverKeyConfigured
-                  ? "Hosted Gemini Key Ready"
-                  : "Configure Gemini API Key"}
+                : !healthLoaded
+                  ? "Checking Key..."
+                  : serverKeyConfigured
+                    ? "Hosted Gemini Key Ready"
+                    : "Configure Gemini API Key"}
             </span>
             <SlidersHorizontal className="h-3.5 w-3.5 opacity-75" />
           </button>

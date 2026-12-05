@@ -110,7 +110,7 @@ const STATIC_RULES: StaticRule[] = [
     severity: "HIGH",
     title: "Unsanitized HTML Sink (innerHTML / dangerouslySetInnerHTML)",
     detail: "Injecting unescaped strings into innerHTML or dangerouslySetInnerHTML enables Cross-Site Scripting (XSS).",
-    pattern: /\.innerHTML\s*=|dangerouslySetInnerHTML/,
+    pattern: /\.innerHTML\s*=(?!\s*(?:""|''|``)\s*(?:;|$|\r?\n))|dangerouslySetInnerHTML/,
     negativeContext: /(DOMPurify|sanitizeHtml|escapeHtml)/i,
   },
   {

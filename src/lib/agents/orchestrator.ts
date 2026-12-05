@@ -435,10 +435,13 @@ export async function runAuditPipeline(options: OrchestratorOptions): Promise<Au
           round < maxRefinementRounds ? "Triggering closed-loop refinement." : "Max rounds reached."
         }`
       );
+      const criticPassed = criticRes.data.verdict === "PASS";
       emitNode(
         "adversarial_critic",
-        "failed",
-        `Round ${round}: ${criticRes.data.verdict} (${criticRes.data.requiredFixes.length} fix(es) needed).`,
+        criticPassed ? "warning" : "failed",
+        criticPassed
+          ? `Round ${round}: Critic PASS (${criticRes.data.overallScore}/100) — blocked by Gate.`
+          : `Round ${round}: ${criticRes.data.verdict} (${criticRes.data.requiredFixes.length} fix(es) needed).`,
         round
       );
 

@@ -183,6 +183,12 @@ export function tokenize(expr: string) {
   if (token === "(" || token === "+") return token;
   const msg = \`Value was set from \${token} where expected\`;
   return msg;
+}
+export function clearBanner(container: HTMLElement) {
+  container.innerHTML = "";
+  const heading = document.createElement("h3");
+  heading.textContent = "Safe";
+  container.appendChild(heading);
 }`,
       },
     ];

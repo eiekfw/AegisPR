@@ -35,6 +35,8 @@ describe("SARIF v2.1.0 & Unified Diff Exporters", () => {
     expect(parsed.runs[0].results[0].ruleId).toBe("CWE-89");
     expect(parsed.runs[0].results[0].level).toBe("error");
     expect(parsed.runs[0].results[0].locations[0].physicalLocation.region.startLine).toBe(22);
+    const ruleTags: string[] = parsed.runs[0].tool.driver.rules[0].properties.tags;
+    expect(new Set(ruleTags).size).toBe(ruleTags.length);
   });
 
   it("generates git-apply compatible unified diff hunks", () => {

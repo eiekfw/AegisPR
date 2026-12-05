@@ -40,6 +40,7 @@ const INITIAL_NODE_STATES: Record<AgentNodeId, DagNodeViewState> = {
 };
 
 export default function HomePage() {
+  const [healthLoaded, setHealthLoaded] = useState(false);
   const [serverKeyConfigured, setServerKeyConfigured] = useState(false);
   const [primaryModel, setPrimaryModel] = useState("gemini-3.5-flash-lite");
   const [fallbackModel, setFallbackModel] = useState("gemini-3.1-flash-lite");
@@ -75,6 +76,9 @@ export default function HomePage() {
       })
       .catch(() => {
         // Ignore transient health fetch error
+      })
+      .finally(() => {
+        setHealthLoaded(true);
       });
   }, []);
 
@@ -236,6 +240,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen pb-14">
       <HeaderBar
+        healthLoaded={healthLoaded}
         serverKeyConfigured={serverKeyConfigured}
         primaryModel={primaryModel}
         fallbackModel={fallbackModel}
