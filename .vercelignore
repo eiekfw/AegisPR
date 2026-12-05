@@ -1,0 +1,4 @@
+demo-output/
+.env.local
+.env.*.local
+*.tsbuildinfo
