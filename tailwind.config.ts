@@ -9,25 +9,32 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "Segoe UI", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["JetBrains Mono", "Cascadia Code", "Consolas", "ui-monospace", "SFMono-Regular", "monospace"],
+        sans: ['"IBM Plex Sans"', "Segoe UI", "system-ui", "-apple-system", "sans-serif"],
+        mono: ['"JetBrains Mono"', "Cascadia Code", "Consolas", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
-        obsidian: {
-          950: "#05070c",
-          900: "#0a0f1a",
-          850: "#0f1726",
-          800: "#141f33",
-          700: "#1e2d47",
+        carbon: {
+          950: "#0B0C10",
+          900: "#111318",
+          850: "#161920",
+          800: "#1C2029",
+          700: "#272C38",
+          600: "#373E4F",
+        },
+        signal: {
+          emerald: "#10B981",
+          crimson: "#F43F5E",
+          amber: "#F59E0B",
+          steel: "#94A3B8",
         },
       },
       animation: {
         "pulse-slow": "pulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "flow-dash": "flowDash 1.4s linear infinite",
+        "flow-dash": "flowDash 1.2s linear infinite",
       },
       keyframes: {
         flowDash: {
-          "0%": { strokeDashoffset: "24" },
+          "0%": { strokeDashoffset: "20" },
           "100%": { strokeDashoffset: "0" },
         },
       },

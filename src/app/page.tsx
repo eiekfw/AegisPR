@@ -33,7 +33,7 @@ const INITIAL_NODE_STATES: Record<AgentNodeId, DagNodeViewState> = {
   static_scanner: { status: "idle", message: "13 deterministic CWE/OWASP sink rules armed." },
   red_team: { status: "idle", message: "Awaiting pre-scan context for exploit PoC synthesis." },
   architecture: { status: "idle", message: "Awaiting pre-scan context for reliability audit." },
-  patch_synthesizer: { status: "idle", message: "Awaiting verified findings to generate full-file patches." },
+  patch_synthesizer: { status: "idle", message: "Awaiting verified findings to synthesize patches." },
   deterministic_gate: { status: "idle", message: "Syntax balance, anti-truncation & zero-sink verifier." },
   adversarial_critic: { status: "idle", message: "Attempts concrete bypass vectors against every patch." },
   report_synthesizer: { status: "idle", message: "Compiles SARIF v2.1.0, Git .patch & PR Review MD." },
@@ -238,7 +238,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen pb-14">
+    <div className="min-h-screen pb-10">
       <HeaderBar
         healthLoaded={healthLoaded}
         serverKeyConfigured={serverKeyConfigured}
@@ -252,10 +252,10 @@ export default function HomePage() {
         onMaxRoundsChange={setMaxRounds}
       />
 
-      <main className="mx-auto max-w-[1440px] space-y-5 px-4 pt-5 sm:px-6">
-        {/* Error / Key Hint Banner */}
+      {/* True 2-Column Swiss Forensic IDE App Shell */}
+      <main className="mx-auto max-w-[1680px] px-4 pt-4 lg:px-5">
         {errorBanner && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/45 bg-rose-950/35 px-4 py-3 text-xs text-rose-200">
+          <div className="mb-4 flex items-start gap-2.5 rounded-md border border-rose-500/50 bg-rose-950/35 px-4 py-3 text-xs text-rose-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
             <div>
               <span className="font-semibold">Execution Halted: </span>
@@ -264,152 +264,155 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* Input Workbench */}
-        <InputWorkbench isRunning={isRunning} onLaunch={handleLaunch} onAbort={handleAbort} />
-
-        {/* Live Multi-Agent DAG Topology */}
-        <AgentDagGraph
-          nodeStates={nodeStates}
-          telemetry={telemetry}
-          loopBackActive={loopBackActive}
-          loopBackCount={loopBackCount}
-        />
-
-        {/* KPI Security Posture Strip (shown once report completes) */}
-        {report && (
-          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="rounded-xl border border-slate-800 bg-obsidian-900/90 p-3.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                Security Posture Score
-              </div>
-              <div className="mt-1.5 flex items-baseline gap-2 font-mono">
-                <span className="text-xl font-bold text-rose-400">{report.metrics.securityScoreBefore}</span>
-                <ArrowRight className="h-4 w-4 text-slate-500" />
-                <span className="text-2xl font-extrabold text-emerald-400">
-                  {report.metrics.securityScoreAfter}
-                </span>
-                <span className="text-xs text-slate-400">/ 100</span>
-              </div>
-              <div className="mt-1 text-[11px] font-medium text-emerald-300">
-                {report.metrics.riskReductionPercent}% verified risk reduction
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-obsidian-900/90 p-3.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                Findings Breakdown
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-xs font-bold">
-                <span className="rounded bg-rose-500/20 px-2 py-0.5 text-rose-300">
-                  {report.metrics.criticalCount} CRIT
-                </span>
-                <span className="rounded bg-orange-500/20 px-2 py-0.5 text-orange-300">
-                  {report.metrics.highCount} HIGH
-                </span>
-                <span className="rounded bg-amber-500/20 px-2 py-0.5 text-amber-200">
-                  {report.metrics.mediumCount} MED
-                </span>
-              </div>
-              <div className="mt-1.5 text-[11px] text-slate-400">
-                {report.staticSignals.length} baseline deterministic signal(s)
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-obsidian-900/90 p-3.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                Verification Verdict
-              </div>
-              <div className="mt-1.5 flex items-center gap-1.5 text-sm font-bold text-white">
-                <ShieldCheck
-                  className={`h-4 w-4 ${
-                    report.metrics.verifiedByDeterministicGate && report.metrics.verifiedByAdversarialCritic
-                      ? "text-emerald-400"
-                      : "text-amber-400"
-                  }`}
-                />
-                {report.mode === "static-only"
-                  ? "Static Pre-Scan"
-                  : report.metrics.verifiedByDeterministicGate && report.metrics.verifiedByAdversarialCritic
-                    ? "Dual-Verified PASS"
-                    : "Review Advised"}
-              </div>
-              <div className="mt-1 text-[11px] text-slate-400">
-                {report.metrics.refinementRounds} adversarial loop round(s)
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-obsidian-900/90 p-3.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                End-to-End Latency
-              </div>
-              <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xl font-bold text-cyan-300">
-                <Clock className="h-4 w-4" />
-                {(report.totalDurationMs / 1000).toFixed(1)}s
-              </div>
-              <div className="mt-1 text-[11px] text-slate-400">
-                Run ID: <span className="font-mono">{report.runId}</span>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-obsidian-900/90 p-3.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                Gemini Token Usage
-              </div>
-              <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xl font-bold text-slate-100">
-                <Cpu className="h-4 w-4 text-cyan-400" />
-                {report.metrics.totalTokens.toLocaleString()}
-              </div>
-              <div className="mt-1 font-mono text-[11px] text-slate-400">
-                {report.metrics.totalPromptTokens.toLocaleString()} in /{" "}
-                {report.metrics.totalOutputTokens.toLocaleString()} out
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Inspector Tabs */}
-        <section className="rounded-2xl border border-slate-800/90 bg-obsidian-900/90 p-4 shadow-xl sm:p-5">
-          <div className="mb-4 flex flex-wrap items-center gap-1.5 border-b border-slate-800 pb-3">
-            {[
-              { id: "findings", label: `Findings & PoCs (${findings.length})`, icon: Swords },
-              { id: "patches", label: `Verified Patches & Diff (${rounds.length})`, icon: FileDiff },
-              { id: "telemetry", label: `Live Trace & Telemetry (${logs.length})`, icon: Activity },
-              { id: "exports", label: "SARIF / .patch / PR Exports", icon: Download, disabled: !report },
-            ].map((t) => {
-              const Icon = t.icon;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  disabled={t.disabled}
-                  onClick={() => setActiveTab(t.id as typeof activeTab)}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                    activeTab === t.id
-                      ? "bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-500/40"
-                      : "text-slate-400 hover:bg-obsidian-850 hover:text-slate-200"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {t.label}
-                </button>
-              );
-            })}
+        <div className="grid items-start gap-4 lg:grid-cols-[350px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+          {/* Left Docked Control Rail */}
+          <div className="lg:sticky lg:top-[72px]">
+            <InputWorkbench isRunning={isRunning} onLaunch={handleLaunch} onAbort={handleAbort} />
           </div>
 
-          {activeTab === "findings" && (
-            <FindingsPanel
-              findings={findings}
-              attackSurfaceSummary={attackSummary}
-              reliabilitySummary={reliabilitySummary}
+          {/* Right Main Forensic Workspace */}
+          <div className="min-w-0 space-y-4">
+            {/* Live Multi-Agent Pipeline & Closed-Loop SVG Arc */}
+            <AgentDagGraph
+              nodeStates={nodeStates}
+              telemetry={telemetry}
+              loopBackActive={loopBackActive}
+              loopBackCount={loopBackCount}
             />
-          )}
 
-          {activeTab === "patches" && <PatchDiffViewer rounds={rounds} />}
+            {/* Forensic Verdict & Score Bar */}
+            {report && (
+              <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                <div className="rounded-lg border border-carbon-700 bg-carbon-900 p-3">
+                  <div className="font-mono text-[10px] font-medium text-slate-400">Security Posture Score</div>
+                  <div className="mt-1 flex items-baseline gap-1.5 font-mono">
+                    <span className="text-lg font-bold text-rose-400">{report.metrics.securityScoreBefore}</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-slate-500" />
+                    <span className="text-2xl font-extrabold text-emerald-400">
+                      {report.metrics.securityScoreAfter}
+                    </span>
+                    <span className="text-[11px] text-slate-500">/100</span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-carbon-800">
+                    <div
+                      className="h-full rounded-full bg-emerald-400"
+                      style={{ width: `${report.metrics.securityScoreAfter}%` }}
+                    />
+                  </div>
+                  <div className="mt-1 text-[11px] font-medium text-emerald-300">
+                    {report.metrics.riskReductionPercent}% verified risk reduction
+                  </div>
+                </div>
 
-          {activeTab === "telemetry" && <TelemetryConsole logs={logs} telemetry={telemetry} />}
+                <div className="rounded-lg border border-carbon-700 bg-carbon-900 p-3">
+                  <div className="font-mono text-[10px] font-medium text-slate-400">Findings Breakdown</div>
+                  <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[11px] font-bold">
+                    <span className="rounded border border-rose-500/35 bg-rose-500/15 px-1.5 py-0.5 text-rose-300">
+                      {report.metrics.criticalCount} CRIT
+                    </span>
+                    <span className="rounded border border-amber-500/35 bg-amber-500/15 px-1.5 py-0.5 text-amber-300">
+                      {report.metrics.highCount} HIGH
+                    </span>
+                    <span className="rounded border border-carbon-600 bg-carbon-800 px-1.5 py-0.5 text-slate-300">
+                      {report.metrics.mediumCount} MED
+                    </span>
+                  </div>
+                  <div className="mt-2 text-[11px] text-slate-400">
+                    {report.staticSignals.length} deterministic baseline signal(s)
+                  </div>
+                </div>
 
-          {activeTab === "exports" && report && <ExportDrawer report={report} />}
-        </section>
+                <div className="rounded-lg border border-carbon-700 bg-carbon-900 p-3">
+                  <div className="font-mono text-[10px] font-medium text-slate-400">Verification Verdict</div>
+                  <div className="mt-1.5 flex items-center gap-1.5 text-sm font-bold text-slate-50">
+                    <ShieldCheck
+                      className={`h-4 w-4 ${
+                        report.metrics.verifiedByDeterministicGate && report.metrics.verifiedByAdversarialCritic
+                          ? "text-emerald-400"
+                          : "text-amber-400"
+                      }`}
+                    />
+                    {report.mode === "static-only"
+                      ? "Static Pre-Scan"
+                      : report.metrics.verifiedByDeterministicGate && report.metrics.verifiedByAdversarialCritic
+                        ? "Dual-Verified PASS"
+                        : "Review Advised"}
+                  </div>
+                  <div className="mt-1.5 text-[11px] text-slate-400">
+                    {report.metrics.refinementRounds} adversarial loop round(s)
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-carbon-700 bg-carbon-900 p-3">
+                  <div className="font-mono text-[10px] font-medium text-slate-400">End-to-End Latency</div>
+                  <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xl font-bold text-slate-100">
+                    <Clock className="h-4 w-4 text-emerald-400" />
+                    {(report.totalDurationMs / 1000).toFixed(1)}s
+                  </div>
+                  <div className="mt-1 text-[11px] text-slate-400">
+                    Run ID: <span className="font-mono text-slate-300">{report.runId}</span>
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-carbon-700 bg-carbon-900 p-3">
+                  <div className="font-mono text-[10px] font-medium text-slate-400">Gemini Token Usage</div>
+                  <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xl font-bold text-slate-100">
+                    <Cpu className="h-4 w-4 text-amber-400" />
+                    {report.metrics.totalTokens.toLocaleString()}
+                  </div>
+                  <div className="mt-1 font-mono text-[11px] text-slate-400">
+                    {report.metrics.totalPromptTokens.toLocaleString()} in /{" "}
+                    {report.metrics.totalOutputTokens.toLocaleString()} out
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* Forensic Inspector Tabs */}
+            <section className="rounded-lg border border-carbon-700 bg-carbon-900 p-4">
+              <div className="mb-4 flex flex-wrap items-center gap-1 border-b border-carbon-700 pb-3">
+                {[
+                  { id: "findings", label: `Findings & PoCs (${findings.length})`, icon: Swords },
+                  { id: "patches", label: `Verified Patches & Diff (${rounds.length})`, icon: FileDiff },
+                  { id: "telemetry", label: `Live Trace & Telemetry (${logs.length})`, icon: Activity },
+                  { id: "exports", label: "SARIF / .patch / CI-CD", icon: Download, disabled: !report },
+                ].map((t) => {
+                  const Icon = t.icon;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      disabled={t.disabled}
+                      onClick={() => setActiveTab(t.id as typeof activeTab)}
+                      className={`flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                        activeTab === t.id
+                          ? "bg-carbon-800 text-emerald-300 ring-1 ring-emerald-500/45"
+                          : "text-slate-400 hover:bg-carbon-850 hover:text-slate-200"
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {activeTab === "findings" && (
+                <FindingsPanel
+                  findings={findings}
+                  attackSurfaceSummary={attackSummary}
+                  reliabilitySummary={reliabilitySummary}
+                />
+              )}
+
+              {activeTab === "patches" && <PatchDiffViewer rounds={rounds} />}
+
+              {activeTab === "telemetry" && <TelemetryConsole logs={logs} telemetry={telemetry} />}
+
+              {activeTab === "exports" && report && <ExportDrawer report={report} />}
+            </section>
+          </div>
+        </div>
       </main>
     </div>
   );

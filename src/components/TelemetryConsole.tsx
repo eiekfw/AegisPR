@@ -22,22 +22,22 @@ export function TelemetryConsole({ logs, telemetry }: TelemetryConsoleProps) {
     if (lvl === "success") return "text-emerald-400";
     if (lvl === "warn") return "text-amber-300";
     if (lvl === "error") return "text-rose-400";
-    return "text-cyan-300";
+    return "text-slate-200";
   };
 
   return (
     <div className="grid gap-4 lg:grid-cols-12">
       {/* Live Event Stream */}
-      <div className="rounded-xl border border-slate-800 bg-obsidian-950/90 p-3.5 lg:col-span-7">
+      <div className="rounded-md border border-carbon-700 bg-carbon-950 p-3.5 lg:col-span-7">
         <div className="mb-2.5 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
-            <TerminalSquare className="h-4 w-4 text-cyan-400" />
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
+            <TerminalSquare className="h-4 w-4 text-emerald-400" />
             Live SSE Orchestration Trace
           </div>
           <span className="font-mono text-[10px] text-slate-500">{logs.length} event(s)</span>
         </div>
 
-        <div className="max-h-80 space-y-1.5 overflow-y-auto rounded-lg border border-slate-800/80 bg-black/50 p-3 font-mono text-[11px]">
+        <div className="max-h-80 space-y-1.5 overflow-y-auto rounded border border-carbon-800 bg-carbon-900/70 p-3 font-mono text-[11px]">
           {logs.length === 0 ? (
             <div className="text-slate-500">Waiting for pipeline execution...</div>
           ) : (
@@ -60,9 +60,9 @@ export function TelemetryConsole({ logs, telemetry }: TelemetryConsoleProps) {
       </div>
 
       {/* Per-Agent LLM Telemetry Table */}
-      <div className="rounded-xl border border-slate-800 bg-obsidian-950/90 p-3.5 lg:col-span-5">
+      <div className="rounded-md border border-carbon-700 bg-carbon-950 p-3.5 lg:col-span-5">
         <div className="mb-2.5 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
             <Activity className="h-4 w-4 text-emerald-400" />
             Gemini Structured Telemetry
           </div>
@@ -70,13 +70,13 @@ export function TelemetryConsole({ logs, telemetry }: TelemetryConsoleProps) {
         </div>
 
         {telemetry.length === 0 ? (
-          <div className="rounded-lg border border-slate-800/80 bg-black/40 p-6 text-center font-mono text-[11px] text-slate-500">
-            Real per-agent latency, token usage, fallback &amp; Zod schema status appear here during execution.
+          <div className="rounded border border-carbon-800 bg-carbon-900/50 p-6 text-center font-mono text-[11px] text-slate-500">
+            Per-agent latency, token counts, failover, and Zod schema status appear here during execution.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-slate-800/80">
+          <div className="overflow-x-auto rounded border border-carbon-700">
             <table className="w-full text-left font-mono text-[11px]">
-              <thead className="border-b border-slate-800 bg-obsidian-900 text-[10px] uppercase text-slate-400">
+              <thead className="border-b border-carbon-700 bg-carbon-850 text-[10px] text-slate-400">
                 <tr>
                   <th className="px-2.5 py-2">Agent</th>
                   <th className="px-2.5 py-2">Model</th>
@@ -85,16 +85,14 @@ export function TelemetryConsole({ logs, telemetry }: TelemetryConsoleProps) {
                   <th className="px-2.5 py-2 text-center">Zod</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70 bg-black/40">
+              <tbody className="divide-y divide-carbon-800 bg-carbon-900/40">
                 {telemetry.map((t, i) => (
                   <tr key={`${t.agent}-${i}`}>
-                    <td className="px-2.5 py-2 text-cyan-300">{t.agent}</td>
-                    <td className="px-2.5 py-2 text-slate-300">
+                    <td className="px-2.5 py-2 text-slate-200">{t.agent}</td>
+                    <td className="px-2.5 py-2 text-slate-400">
                       {t.model}
                       {t.fallbackUsed && (
-                        <span className="ml-1 rounded bg-amber-500/20 px-1 text-[9px] text-amber-300">
-                          FB
-                        </span>
+                        <span className="ml-1 rounded bg-amber-500/20 px-1 text-[9px] text-amber-300">FB</span>
                       )}
                     </td>
                     <td className="px-2.5 py-2 text-right text-slate-200">{t.latencyMs}ms</td>

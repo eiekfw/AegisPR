@@ -46,14 +46,14 @@ jobs:
 
   const artifacts = {
     sarif: {
-      title: "SARIF v2.1.0 (GitHub Code Scanning)",
+      title: "SARIF v2.1.0",
       filename: `aegispr-${report.runId}.sarif.json`,
       mime: "application/json",
       content: report.sarifJson,
       icon: FileJson,
     },
     patch: {
-      title: "Unified Git Patch (git apply)",
+      title: "git apply .patch",
       filename: `aegispr-${report.runId}.patch`,
       mime: "text/x-diff",
       content:
@@ -61,14 +61,14 @@ jobs:
       icon: FileDiff,
     },
     markdown: {
-      title: "GitHub PR Review Comment (Markdown)",
+      title: "PR Review Markdown",
       filename: `aegispr-${report.runId}-review.md`,
       mime: "text/markdown",
       content: report.prReviewMarkdown,
       icon: FileText,
     },
     cicd: {
-      title: "CI/CD GitHub Action YAML",
+      title: "CI/CD GitHub Action",
       filename: "aegispr-audit.yml",
       mime: "text/yaml",
       content: cicdYaml,
@@ -97,7 +97,7 @@ jobs:
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {(["sarif", "patch", "markdown", "cicd"] as const).map((key) => {
             const Icon = artifacts[key].icon;
             return (
@@ -105,10 +105,10 @@ jobs:
                 key={key}
                 type="button"
                 onClick={() => setActiveArtifact(key)}
-                className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
                   activeArtifact === key
-                    ? "border-cyan-500/70 bg-cyan-500/15 text-cyan-200"
-                    : "border-slate-800 bg-obsidian-950 text-slate-400 hover:text-slate-200"
+                    ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200"
+                    : "border-carbon-700 bg-carbon-950 text-slate-400 hover:border-carbon-600 hover:text-slate-200"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -122,7 +122,7 @@ jobs:
           <button
             type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-obsidian-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+            className="flex cursor-pointer items-center gap-1.5 rounded-md border border-carbon-600 bg-carbon-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-carbon-800"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? "Copied" : "Copy"}
@@ -130,7 +130,7 @@ jobs:
           <button
             type="button"
             onClick={handleDownload}
-            className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+            className="flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-carbon-950 hover:bg-emerald-400"
           >
             <Download className="h-3.5 w-3.5" />
             Download {current.filename}
@@ -138,7 +138,7 @@ jobs:
         </div>
       </div>
 
-      <pre className="max-h-[460px] overflow-auto rounded-xl border border-slate-800 bg-black/60 p-4 font-mono text-[11px] leading-relaxed text-slate-200">
+      <pre className="max-h-[420px] overflow-auto rounded-md border border-carbon-700 bg-carbon-950 p-4 font-mono text-[11px] leading-relaxed text-slate-200">
         {current.content}
       </pre>
     </div>

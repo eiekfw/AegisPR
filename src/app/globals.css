@@ -2,30 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-ground: #0b0c10;
+  --bg-surface: #111318;
+  --bg-elevated: #161920;
+  --border-hairline: #242936;
+  --ink-primary: #f3f4f6;
+  --ink-secondary: #9ca3af;
+  --accent-pass: #10b981;
+  --accent-threat: #f43f5e;
+  --accent-loop: #f59e0b;
+}
+
 @layer base {
+  html {
+    background-color: var(--bg-ground);
+    color: var(--ink-primary);
+  }
+
   body {
+    background-color: var(--bg-ground);
     background-image:
-      radial-gradient(circle at 15% 0%, rgba(6, 182, 212, 0.08), transparent 36%),
-      radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.06), transparent 32%),
-      linear-gradient(to right, rgba(30, 45, 71, 0.22) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(30, 45, 71, 0.22) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.045), transparent 34%),
+      radial-gradient(circle at 100% 0%, rgba(244, 63, 94, 0.04), transparent 30%);
     background-attachment: fixed;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #10b981;
+    outline-offset: 2px;
   }
 }
 
-/* Custom sleek scrollbars */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Precision IDE scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0f1a;
+  background: #0b0c10;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e2d47;
-  border-radius: 4px;
+  background: #272c38;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334d7a;
+  background: #3f4759;
 }
