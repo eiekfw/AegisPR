@@ -266,7 +266,7 @@ export default function HomePage() {
 
         <div className="grid items-start gap-4 lg:grid-cols-[350px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
           {/* Left Docked Control Rail */}
-          <div className="lg:sticky lg:top-[72px]">
+          <div className="min-w-0 lg:sticky lg:top-[72px]">
             <InputWorkbench isRunning={isRunning} onLaunch={handleLaunch} onAbort={handleAbort} />
           </div>
 
@@ -354,7 +354,7 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-carbon-700 bg-carbon-900 p-3">
+                <div className="rounded-lg border border-carbon-700 bg-carbon-900 p-3 sm:col-span-2 xl:col-span-1">
                   <div className="font-mono text-[10px] font-medium text-slate-400">Gemini Token Usage</div>
                   <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xl font-bold text-slate-100">
                     <Cpu className="h-4 w-4 text-amber-400" />
@@ -369,7 +369,7 @@ export default function HomePage() {
             )}
 
             {/* Forensic Inspector Tabs */}
-            <section className="rounded-lg border border-carbon-700 bg-carbon-900 p-4">
+            <section className="min-w-0 rounded-lg border border-carbon-700 bg-carbon-900 p-4">
               <div className="mb-4 flex flex-wrap items-center gap-1 border-b border-carbon-700 pb-3">
                 {[
                   { id: "findings", label: `Findings & PoCs (${findings.length})`, icon: Swords },
@@ -384,7 +384,7 @@ export default function HomePage() {
                       type="button"
                       disabled={t.disabled}
                       onClick={() => setActiveTab(t.id as typeof activeTab)}
-                      className={`flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                      className={`flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:py-1.5 ${
                         activeTab === t.id
                           ? "bg-carbon-800 text-emerald-300 ring-1 ring-emerald-500/45"
                           : "text-slate-400 hover:bg-carbon-850 hover:text-slate-200"

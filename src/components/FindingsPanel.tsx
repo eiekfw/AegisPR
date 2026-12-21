@@ -97,7 +97,7 @@ export function FindingsPanel({
             key={btn.id}
             type="button"
             onClick={() => setFilter(btn.id as typeof filter)}
-            className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition ${
+            className={`min-h-[36px] cursor-pointer rounded-md border px-2.5 py-1.5 text-xs font-medium transition sm:min-h-0 sm:py-1 ${
               filter === btn.id
                 ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-200"
                 : "border-carbon-700 bg-carbon-950 text-slate-400 hover:border-carbon-600 hover:text-slate-200"
@@ -126,7 +126,7 @@ export function FindingsPanel({
                   onClick={() => toggle(f.id)}
                   className="flex w-full cursor-pointer items-start justify-between gap-3 p-3.5 text-left"
                 >
-                  <div className="space-y-1.5">
+                  <div className="min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${severityStyle(

@@ -28,7 +28,7 @@ export function TelemetryConsole({ logs, telemetry }: TelemetryConsoleProps) {
   return (
     <div className="grid gap-4 lg:grid-cols-12">
       {/* Live Event Stream */}
-      <div className="rounded-md border border-carbon-700 bg-carbon-950 p-3.5 lg:col-span-7">
+      <div className="min-w-0 rounded-md border border-carbon-700 bg-carbon-950 p-3.5 lg:col-span-7">
         <div className="mb-2.5 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
             <TerminalSquare className="h-4 w-4 text-emerald-400" />
@@ -52,7 +52,7 @@ export function TelemetryConsole({ logs, telemetry }: TelemetryConsoleProps) {
                   })}
                 </span>
                 <span className="shrink-0 text-slate-400">[{entry.source}]</span>
-                <span className={levelClass(entry.level)}>{entry.message}</span>
+                <span className={`min-w-0 break-words ${levelClass(entry.level)}`}>{entry.message}</span>
               </div>
             ))
           )}
@@ -60,7 +60,7 @@ export function TelemetryConsole({ logs, telemetry }: TelemetryConsoleProps) {
       </div>
 
       {/* Per-Agent LLM Telemetry Table */}
-      <div className="rounded-md border border-carbon-700 bg-carbon-950 p-3.5 lg:col-span-5">
+      <div className="min-w-0 rounded-md border border-carbon-700 bg-carbon-950 p-3.5 lg:col-span-5">
         <div className="mb-2.5 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
             <Activity className="h-4 w-4 text-emerald-400" />

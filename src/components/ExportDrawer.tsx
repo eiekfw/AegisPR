@@ -105,7 +105,7 @@ jobs:
                 key={key}
                 type="button"
                 onClick={() => setActiveArtifact(key)}
-                className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
+                className={`flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition sm:min-h-0 ${
                   activeArtifact === key
                     ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200"
                     : "border-carbon-700 bg-carbon-950 text-slate-400 hover:border-carbon-600 hover:text-slate-200"
@@ -118,11 +118,11 @@ jobs:
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleCopy}
-            className="flex cursor-pointer items-center gap-1.5 rounded-md border border-carbon-600 bg-carbon-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-carbon-800"
+            className="flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md border border-carbon-600 bg-carbon-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-carbon-800 sm:min-h-0"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? "Copied" : "Copy"}
@@ -130,7 +130,7 @@ jobs:
           <button
             type="button"
             onClick={handleDownload}
-            className="flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-carbon-950 hover:bg-emerald-400"
+            className="flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-carbon-950 hover:bg-emerald-400 sm:min-h-0"
           >
             <Download className="h-3.5 w-3.5" />
             Download {current.filename}

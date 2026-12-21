@@ -62,7 +62,7 @@ export function PatchDiffViewer({ rounds }: PatchDiffViewerProps) {
               key={r.round}
               type="button"
               onClick={() => setSelectedRoundIdx(idx)}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 font-mono text-xs font-semibold transition ${
+              className={`flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 font-mono text-xs font-semibold transition sm:min-h-0 ${
                 idx === safeIdx
                   ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200"
                   : "border-carbon-700 bg-carbon-950 text-slate-400 hover:border-carbon-600 hover:text-slate-200"
@@ -84,7 +84,7 @@ export function PatchDiffViewer({ rounds }: PatchDiffViewerProps) {
           <button
             type="button"
             onClick={() => setViewMode("diff")}
-            className={`flex cursor-pointer items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
+            className={`flex min-h-[36px] cursor-pointer items-center gap-1 rounded px-2.5 py-1 text-xs font-medium sm:min-h-0 ${
               viewMode === "diff" ? "bg-carbon-800 text-white" : "text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -94,7 +94,7 @@ export function PatchDiffViewer({ rounds }: PatchDiffViewerProps) {
           <button
             type="button"
             onClick={() => setViewMode("full")}
-            className={`flex cursor-pointer items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
+            className={`flex min-h-[36px] cursor-pointer items-center gap-1 rounded px-2.5 py-1 text-xs font-medium sm:min-h-0 ${
               viewMode === "full" ? "bg-carbon-800 text-white" : "text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -107,7 +107,7 @@ export function PatchDiffViewer({ rounds }: PatchDiffViewerProps) {
       {/* Dual Verification Proof Grid */}
       <div className="grid gap-3 lg:grid-cols-2">
         {/* Deterministic Gate */}
-        <div className="rounded-md border border-carbon-700 bg-carbon-950 p-3.5">
+        <div className="min-w-0 rounded-md border border-carbon-700 bg-carbon-950 p-3.5">
           <div className="mb-2.5 flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
@@ -149,7 +149,7 @@ export function PatchDiffViewer({ rounds }: PatchDiffViewerProps) {
         </div>
 
         {/* Adversarial Critic */}
-        <div className="rounded-md border border-carbon-700 bg-carbon-950 p-3.5">
+        <div className="min-w-0 rounded-md border border-carbon-700 bg-carbon-950 p-3.5">
           <div className="mb-2.5 flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
               <Skull className="h-4 w-4 text-amber-400" />
@@ -205,8 +205,8 @@ export function PatchDiffViewer({ rounds }: PatchDiffViewerProps) {
       <div className="space-y-3">
         {viewMode === "diff"
           ? current.unifiedDiffs.map((d) => (
-              <div key={d.filename} className="overflow-hidden rounded-md border border-carbon-700 bg-carbon-950">
-                <div className="flex items-center justify-between border-b border-carbon-700 bg-carbon-850 px-3.5 py-2">
+              <div key={d.filename} className="min-w-0 overflow-hidden rounded-md border border-carbon-700 bg-carbon-950">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-carbon-700 bg-carbon-850 px-3.5 py-2">
                   <span className="font-mono text-xs font-semibold text-slate-200">{d.filename}</span>
                   <button
                     type="button"
@@ -243,8 +243,8 @@ export function PatchDiffViewer({ rounds }: PatchDiffViewerProps) {
               </div>
             ))
           : current.patchedFiles.map((pf) => (
-              <div key={pf.filename} className="overflow-hidden rounded-md border border-carbon-700 bg-carbon-950">
-                <div className="flex items-center justify-between border-b border-carbon-700 bg-carbon-850 px-3.5 py-2">
+              <div key={pf.filename} className="min-w-0 overflow-hidden rounded-md border border-carbon-700 bg-carbon-950">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-carbon-700 bg-carbon-850 px-3.5 py-2">
                   <div>
                     <span className="font-mono text-xs font-semibold text-slate-200">{pf.filename}</span>
                     <span className="ml-2 text-[11px] text-slate-400">— {pf.rationale}</span>
