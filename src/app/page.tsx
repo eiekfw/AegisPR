@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ShieldCheck,
   AlertTriangle,
@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Clock,
   Cpu,
+  History,
 } from "lucide-react";
 import {
   AgentNodeId,
@@ -18,6 +19,9 @@ import {
   AuditSseEvent,
   Finding,
   LlmTelemetry,
+  SecurityPolicyProfile,
+  Severity,
+  StaticSignal,
   VerificationRound,
 } from "@/lib/types";
 import { HeaderBar } from "@/components/HeaderBar";
@@ -34,7 +38,7 @@ const INITIAL_NODE_STATES: Record<AgentNodeId, DagNodeViewState> = {
   red_team: { status: "idle", message: "Awaiting pre-scan context for exploit PoC synthesis." },
   architecture: { status: "idle", message: "Awaiting pre-scan context for reliability audit." },
   patch_synthesizer: { status: "idle", message: "Awaiting verified findings to synthesize patches." },
-  deterministic_gate: { status: "idle", message: "Syntax balance, anti-truncation & zero-sink verifier." },
+  deterministic_gate: { status: "idle", message: "TS Compiler AST syntax, zero-sink & isolated VM exploit verifier." },
   adversarial_critic: { status: "idle", message: "Attempts concrete bypass vectors against every patch." },
   report_synthesizer: { status: "idle", message: "Compiles SARIF v2.1.0, Git .patch & PR Review MD." },
 };
@@ -46,6 +50,7 @@ export default function HomePage() {
   const [fallbackModel, setFallbackModel] = useState("gemini-3.1-flash-lite");
   const [byokKey, setByokKey] = useState("");
   const [mode, setMode] = useState<"full-multi-agent" | "static-only">("full-multi-agent");
+  const [policyProfile, setPolicyProfile] = useState<SecurityPolicyProfile>("owasp-top-10");
   const [maxRounds, setMaxRounds] = useState(2);
 
   const [isRunning, setIsRunning] = useState(false);
@@ -55,11 +60,13 @@ export default function HomePage() {
   const [nodeStates, setNodeStates] = useState<Record<AgentNodeId, DagNodeViewState>>(INITIAL_NODE_STATES);
   const [logs, setLogs] = useState<TraceLogEntry[]>([]);
   const [telemetry, setTelemetry] = useState<LlmTelemetry[]>([]);
+  const [staticSignals, setStaticSignals] = useState<StaticSignal[]>([]);
   const [findings, setFindings] = useState<Finding[]>([]);
   const [attackSummary, setAttackSummary] = useState<string | undefined>();
   const [reliabilitySummary, setReliabilitySummary] = useState<string | undefined>();
   const [rounds, setRounds] = useState<VerificationRound[]>([]);
   const [report, setReport] = useState<AuditReport | null>(null);
+  const [history, setHistory] = useState<AuditReport[]>([]);
   const [loopBackActive, setLoopBackActive] = useState(false);
   const [loopBackCount, setLoopBackCount] = useState(0);
 
@@ -92,11 +99,48 @@ export default function HomePage() {
     setLogs((prev) => [...prev, { id, level, source, message, timestamp }]);
   };
 
+  const highlightedLines = useMemo(() => {
+    const rank: Record<Severity, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
+    const map: Record<string, Record<number, Severity>> = {};
+    const mark = (filename: string, line: number, sev: Severity) => {
+      if (!map[filename]) map[filename] = {};
+      const existing = map[filename][line];
+      if (!existing || rank[sev] > rank[existing]) {
+        map[filename][line] = sev;
+      }
+    };
+    for (const sig of staticSignals) {
+      mark(sig.filename, sig.line, sig.severity);
+    }
+    for (const f of findings) {
+      const end = Math.min(f.lineEnd, f.lineStart + 4);
+      for (let ln = f.lineStart; ln <= end; ln++) {
+        mark(f.filename, ln, f.severity);
+      }
+    }
+    return map;
+  }, [staticSignals, findings]);
+
+  const loadHistoricalReport = (item: AuditReport) => {
+    setErrorBanner(null);
+    setReport(item);
+    setStaticSignals(item.staticSignals);
+    setFindings(item.findings);
+    setAttackSummary(item.attackSurfaceSummary);
+    setReliabilitySummary(item.reliabilitySummary);
+    setRounds(item.rounds);
+    setTelemetry(item.telemetry);
+    setLoopBackActive(false);
+    setLoopBackCount(Math.max(0, item.rounds.length - 1));
+    setActiveTab(item.rounds.length > 0 ? "patches" : "findings");
+  };
+
   const resetRunState = () => {
     setErrorBanner(null);
     setNodeStates(INITIAL_NODE_STATES);
     setLogs([]);
     setTelemetry([]);
+    setStaticSignals([]);
     setFindings([]);
     setAttackSummary(undefined);
     setReliabilitySummary(undefined);
@@ -134,6 +178,7 @@ export default function HomePage() {
         body: JSON.stringify({
           ...payload,
           mode,
+          policyProfile,
           maxRefinementRounds: maxRounds,
         }),
         signal: controller.signal,
@@ -205,6 +250,9 @@ export default function HomePage() {
             case "log":
               appendLog(event.level, event.source, event.message, event.timestamp);
               break;
+            case "partial_static":
+              setStaticSignals(event.signals);
+              break;
             case "partial_findings":
               setFindings(event.findings);
               if (event.attackSurfaceSummary) setAttackSummary(event.attackSurfaceSummary);
@@ -216,6 +264,7 @@ export default function HomePage() {
               break;
             case "run_complete":
               setReport(event.report);
+              setHistory((prev) => [event.report, ...prev.filter((r) => r.runId !== event.report.runId)].slice(0, 6));
               setLoopBackActive(false);
               setActiveTab("findings");
               break;
@@ -248,6 +297,8 @@ export default function HomePage() {
         onByokKeyChange={setByokKey}
         mode={mode}
         onModeChange={setMode}
+        policyProfile={policyProfile}
+        onPolicyProfileChange={setPolicyProfile}
         maxRounds={maxRounds}
         onMaxRoundsChange={setMaxRounds}
       />
@@ -267,7 +318,12 @@ export default function HomePage() {
         <div className="grid items-start gap-4 lg:grid-cols-[350px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
           {/* Left Docked Control Rail */}
           <div className="min-w-0 lg:sticky lg:top-[72px]">
-            <InputWorkbench isRunning={isRunning} onLaunch={handleLaunch} onAbort={handleAbort} />
+            <InputWorkbench
+              isRunning={isRunning}
+              onLaunch={handleLaunch}
+              onAbort={handleAbort}
+              highlightedLines={highlightedLines}
+            />
           </div>
 
           {/* Right Main Forensic Workspace */}
@@ -279,6 +335,38 @@ export default function HomePage() {
               loopBackActive={loopBackActive}
               loopBackCount={loopBackCount}
             />
+
+            {/* Session Audit History Switcher */}
+            {history.length > 1 && (
+              <section className="flex flex-wrap items-center gap-2 rounded-lg border border-carbon-700 bg-carbon-900 px-3.5 py-2">
+                <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  <History className="h-3.5 w-3.5 text-emerald-400" />
+                  Session Runs ({history.length})
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {history.map((item) => {
+                    const active = report?.runId === item.runId;
+                    return (
+                      <button
+                        key={item.runId}
+                        type="button"
+                        onClick={() => loadHistoricalReport(item)}
+                        className={`flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded border px-2 py-1 font-mono text-[10.5px] transition sm:min-h-0 ${
+                          active
+                            ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-200"
+                            : "border-carbon-700 bg-carbon-950 text-slate-400 hover:border-carbon-600 hover:text-slate-200"
+                        }`}
+                      >
+                        <span className="max-w-[160px] truncate">{item.pr.title}</span>
+                        <span className="text-emerald-400">
+                          {item.metrics.securityScoreBefore}&rarr;{item.metrics.securityScoreAfter}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
             {/* Forensic Verdict & Score Bar */}
             {report && (
@@ -405,7 +493,7 @@ export default function HomePage() {
                 />
               )}
 
-              {activeTab === "patches" && <PatchDiffViewer rounds={rounds} />}
+              {activeTab === "patches" && <PatchDiffViewer rounds={rounds} originalFiles={report?.pr.files} />}
 
               {activeTab === "telemetry" && <TelemetryConsole logs={logs} telemetry={telemetry} />}
 

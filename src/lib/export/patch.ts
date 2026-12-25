@@ -54,16 +54,34 @@ export function generatePrReviewMarkdown(params: {
     )
     .join("\n\n");
 
+  const sandboxProbes = lastRound?.deterministicGate.sandboxProbes || [];
+  const sandboxTable =
+    sandboxProbes.length > 0
+      ? [
+          `### Isolated VM Exploit Sandbox Proof (Before vs. After Patch)`,
+          `| Probe | CWE | Original PR | Patched PR | Runtime Verification |`,
+          `| :--- | :--- | :---: | :---: | :--- |`,
+          ...sandboxProbes.map(
+            (p) =>
+              `| \`${p.probeId}\` | \`${p.cweId}\` | ${p.originalExploited ? "**EXPLOITED**" : "Safe"} | ${
+                p.neutralized ? "**NEUTRALIZED**" : "**VULNERABLE**"
+              } | ${p.patchedEvidence} |`
+          ),
+        ].join("\n")
+      : ``;
+
   return [
     `## AegisPR Autonomous Multi-Agent Security & Architecture Audit`,
     ``,
     `**Pull Request**: ${pr.title}`,
-    `**Security Posture**: \`${securityScoreBefore}/100\` -> \`${securityScoreAfter}/100\` | **Deterministic Gate**: \`${detBadge}\` | **Adversarial Critic**: \`${criticBadge}\` | **Refinement Rounds**: \`${rounds.length}\``,
+    `**Security Posture**: \`${securityScoreBefore}/100\` -> \`${securityScoreAfter}/100\` | **AST & Sandbox Gate**: \`${detBadge}\` | **Adversarial Critic**: \`${criticBadge}\` | **Refinement Rounds**: \`${rounds.length}\``,
     ``,
     `### Discovered Findings (${findings.length})`,
     findings.length > 0
       ? `| ID | Severity | CWE | Location | Issue |\n| :--- | :--- | :--- | :--- | :--- |\n${rows}`
       : `_No security or reliability findings detected._`,
+    ``,
+    sandboxTable,
     ``,
     findings.length > 0 ? `### Exploit PoCs & Root Cause Analysis\n\n${pocSections}` : ``,
     ``,

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { GitPullRequest, Code2, ShieldAlert, Play, Square, Layers, FileCode2 } from "lucide-react";
 import { PRESET_SCENARIOS } from "@/lib/presets";
+import { Severity } from "@/lib/types";
 
 export interface AuditLaunchPayload {
   inputType: "preset" | "github" | "custom";
@@ -17,9 +18,10 @@ interface InputWorkbenchProps {
   isRunning: boolean;
   onLaunch: (payload: AuditLaunchPayload) => void;
   onAbort: () => void;
+  highlightedLines?: Record<string, Record<number, Severity>>;
 }
 
-export function InputWorkbench({ isRunning, onLaunch, onAbort }: InputWorkbenchProps) {
+export function InputWorkbench({ isRunning, onLaunch, onAbort, highlightedLines }: InputWorkbenchProps) {
   const [tab, setTab] = useState<"preset" | "github" | "custom">("preset");
   const [selectedPresetId, setSelectedPresetId] = useState(PRESET_SCENARIOS[2].id);
   const [previewFileIdx, setPreviewFileIdx] = useState(0);
@@ -197,12 +199,34 @@ export function InputWorkbench({ isRunning, onLaunch, onAbort }: InputWorkbenchP
               )}
 
               <div className="max-h-[280px] min-w-0 overflow-auto p-2.5 font-mono text-[10.5px] leading-relaxed text-slate-300">
-                {activePreviewFile.content.split("\n").map((line, i) => (
-                  <div key={i} className="flex gap-2.5 whitespace-pre">
-                    <span className="w-5 shrink-0 select-none text-right text-slate-600">{i + 1}</span>
-                    <span className="text-slate-300">{line || " "}</span>
-                  </div>
-                ))}
+                {activePreviewFile.content.split("\n").map((line, i) => {
+                  const lineNum = i + 1;
+                  const sev = highlightedLines?.[activePreviewFile.filename]?.[lineNum];
+                  const rowCls =
+                    sev === "CRITICAL"
+                      ? "border-l-2 border-rose-500 bg-rose-500/15 pl-1.5 -ml-2"
+                      : sev === "HIGH"
+                        ? "border-l-2 border-amber-400 bg-amber-500/12 pl-1.5 -ml-2"
+                        : sev
+                          ? "border-l-2 border-yellow-400/70 bg-yellow-500/10 pl-1.5 -ml-2"
+                          : "";
+                  return (
+                    <div key={i} className={`flex gap-2.5 whitespace-pre ${rowCls}`}>
+                      <span
+                        className={`w-5 shrink-0 select-none text-right ${
+                          sev === "CRITICAL"
+                            ? "font-bold text-rose-400"
+                            : sev === "HIGH"
+                              ? "font-bold text-amber-300"
+                              : "text-slate-600"
+                        }`}
+                      >
+                        {lineNum}
+                      </span>
+                      <span className={sev ? "text-slate-100" : "text-slate-300"}>{line || " "}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>

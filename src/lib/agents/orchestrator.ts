@@ -14,12 +14,13 @@ import {
   PatchSynthesisOutputSchema,
   PrContext,
   RedTeamOutputSchema,
+  SecurityPolicyProfile,
   Severity,
   StaticSignal,
   VerificationRound,
 } from "../types";
 import { StructuredLlmRunner } from "../llm/geminiClient";
-import { runDeterministicGate, scanFilesDeterministically } from "../static/scanner";
+import { runFullVerificationGate, scanFilesDeterministically } from "../static/scanner";
 import { generateSarifReport } from "../export/sarif";
 import { buildUnifiedDiffs, generatePrReviewMarkdown } from "../export/patch";
 import {
@@ -97,13 +98,14 @@ function convertStaticSignalsToFindings(signals: StaticSignal[]): Finding[] {
 export interface OrchestratorOptions {
   pr: PrContext;
   mode: "full-multi-agent" | "static-only";
+  policyProfile?: SecurityPolicyProfile;
   maxRefinementRounds: number;
   llm?: StructuredLlmRunner;
   onEvent?: (event: AuditSseEvent) => void;
 }
 
 export async function runAuditPipeline(options: OrchestratorOptions): Promise<AuditReport> {
-  const { pr, mode, maxRefinementRounds, llm, onEvent } = options;
+  const { pr, mode, policyProfile = "owasp-top-10", maxRefinementRounds, llm, onEvent } = options;
   const runId = `aegis-${crypto.randomBytes(4).toString("hex")}`;
   const startedAtMs = Date.now();
   const startedAt = new Date(startedAtMs).toISOString();
@@ -188,7 +190,7 @@ export async function runAuditPipeline(options: OrchestratorOptions): Promise<Au
     });
 
     const beforeScore = computeBeforeScore(findings);
-    const sarifJson = generateSarifReport(pr, findings);
+    const sarifJson = generateSarifReport(pr, findings, policyProfile);
     const prReviewMarkdown = generatePrReviewMarkdown({
       pr,
       findings,
@@ -203,6 +205,7 @@ export async function runAuditPipeline(options: OrchestratorOptions): Promise<Au
     const report: AuditReport = {
       runId,
       mode: "static-only",
+      policyProfile,
       startedAt,
       completedAt,
       totalDurationMs: Date.now() - startedAtMs,
@@ -244,8 +247,8 @@ export async function runAuditPipeline(options: OrchestratorOptions): Promise<Au
   emitNode("architecture", "running", "Auditing concurrency, error handling & scalability...");
   emitLog("info", "orchestrator", "Fanning out Red-Team & Architecture agents in parallel.");
 
-  const redTeamPrompts = buildRedTeamPrompts(pr, staticSignals);
-  const archPrompts = buildArchitecturePrompts(pr, staticSignals);
+  const redTeamPrompts = buildRedTeamPrompts(pr, staticSignals, policyProfile);
+  const archPrompts = buildArchitecturePrompts(pr, staticSignals, policyProfile);
 
   const [redTeamRes, archRes] = await Promise.all([
     llm
@@ -322,6 +325,7 @@ export async function runAuditPipeline(options: OrchestratorOptions): Promise<Au
         pr,
         findings,
         round,
+        policyProfile,
         previousGate,
         previousCritic,
       });
@@ -349,25 +353,32 @@ export async function runAuditPipeline(options: OrchestratorOptions): Promise<Au
         round
       );
 
-      // Deterministic Verification Gate
-      emitEdge("patch_synthesizer", "deterministic_gate", `Round ${round} Verify`);
-      emitNode("deterministic_gate", "running", `Round ${round}: running syntax, truncation & sink checks...`, round);
+      // Deterministic AST + Isolated VM Exploit Sandbox Gate
+      emitEdge("patch_synthesizer", "deterministic_gate", `Round ${round} AST + VM Gate`);
+      emitNode("deterministic_gate", "running", `Round ${round}: running TypeScript AST compiler & VM exploit sandbox...`, round);
 
       const unifiedDiffs = buildUnifiedDiffs(pr.files, patchRes.data.patchedFiles);
-      const deterministicGate = runDeterministicGate(pr.files, patchRes.data.patchedFiles, staticSignals);
+      const deterministicGate = await runFullVerificationGate(pr.files, patchRes.data.patchedFiles, staticSignals);
+
+      const probeCount = deterministicGate.sandboxProbes?.length || 0;
+      const neutralizedCount = deterministicGate.sandboxProbes?.filter((p) => p.neutralized).length || 0;
 
       emitLog(
         deterministicGate.passed ? "success" : "warn",
         "deterministic_gate",
         deterministicGate.passed
-          ? `Round ${round}: ALL ${deterministicGate.checks.length} deterministic checks PASSED.`
-          : `Round ${round}: Deterministic gate FAILED (${deterministicGate.checks.filter((c) => !c.passed).length} violation(s)).`
+          ? `Round ${round}: ALL ${deterministicGate.checks.length} AST & deterministic checks PASSED${
+              probeCount > 0 ? ` (${neutralizedCount}/${probeCount} live VM exploit probes NEUTRALIZED)` : ""
+            }.`
+          : `Round ${round}: AST/Sandbox gate FAILED (${deterministicGate.checks.filter((c) => !c.passed).length} violation(s)).`
       );
       emitNode(
         "deterministic_gate",
         deterministicGate.passed ? "passed" : "failed",
         deterministicGate.passed
-          ? `Round ${round}: ${deterministicGate.checks.length}/${deterministicGate.checks.length} gates passed.`
+          ? `Round ${round}: ${deterministicGate.checks.length}/${deterministicGate.checks.length} passed${
+              probeCount > 0 ? ` · ${neutralizedCount}/${probeCount} VM exploits blocked` : ""
+            }.`
           : `Round ${round}: ${deterministicGate.checks.filter((c) => !c.passed).length} gate(s) failed.`,
         round
       );
@@ -387,6 +398,7 @@ export async function runAuditPipeline(options: OrchestratorOptions): Promise<Au
         patchedFiles: patchRes.data.patchedFiles,
         deterministicGate,
         round,
+        policyProfile,
       });
 
       const criticRes = await llm.generateStructured({
@@ -481,7 +493,7 @@ export async function runAuditPipeline(options: OrchestratorOptions): Promise<Au
           Math.min(100, Math.round(((securityScoreAfter - securityScoreBefore) / (100 - securityScoreBefore)) * 100))
         );
 
-  const sarifJson = generateSarifReport(pr, findings);
+  const sarifJson = generateSarifReport(pr, findings, policyProfile);
   const prReviewMarkdown = generatePrReviewMarkdown({
     pr,
     findings,
@@ -504,6 +516,7 @@ export async function runAuditPipeline(options: OrchestratorOptions): Promise<Au
   const report: AuditReport = {
     runId,
     mode: "full-multi-agent",
+    policyProfile,
     startedAt,
     completedAt: new Date().toISOString(),
     totalDurationMs: Date.now() - startedAtMs,

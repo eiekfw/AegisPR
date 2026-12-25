@@ -3,8 +3,19 @@ import {
   DeterministicGateResult,
   Finding,
   PrContext,
+  SecurityPolicyProfile,
   StaticSignal,
 } from "../types";
+
+function policyDirective(profile: SecurityPolicyProfile = "owasp-top-10"): string {
+  if (profile === "fintech-pci") {
+    return "ACTIVE POLICY PROFILE: FINTECH & PCI-DSS STRICT — Prioritize atomic transactional ledger integrity, idempotency keys, constant-time cryptographic verification, strict ownership checks (anti-IDOR), PII/tax-ID redaction, and zero tolerance for double-spend race conditions.";
+  }
+  if (profile === "zero-trust") {
+    return "ACTIVE POLICY PROFILE: STRICT ZERO-TRUST — Enforce explicit authentication & authorization on every entry point, fail-closed defaults, strict outbound egress allowlists with DNS/IPv6 SSRF protection, mandatory AbortSignal timeouts, and strict runtime input validation.";
+  }
+  return "ACTIVE POLICY PROFILE: OWASP TOP 10 (2021) — Prioritize injection, broken access control, cryptographic failures, SSRF, prototype pollution, XSS, and concurrency reliability flaws.";
+}
 
 function formatFilesWithLines(pr: PrContext): string {
   return pr.files
@@ -18,8 +29,13 @@ function formatFilesWithLines(pr: PrContext): string {
     .join("\n\n");
 }
 
-export function buildRedTeamPrompts(pr: PrContext, staticSignals: StaticSignal[]) {
+export function buildRedTeamPrompts(
+  pr: PrContext,
+  staticSignals: StaticSignal[],
+  policyProfile: SecurityPolicyProfile = "owasp-top-10"
+) {
   const systemPrompt = `You are the Red-Team Security Specialist Agent in AegisPR, an autonomous multi-agent PR security auditing pipeline.
+${policyDirective(policyProfile)}
 Your mission is to uncover real, exploitable security vulnerabilities in Pull Request code—going far beyond naive linter alerts.
 Rules:
 1. Validate every deterministic static signal AND discover deeper logic/auth/crypto/IDOR/race vulnerabilities static scanners miss.
@@ -65,8 +81,13 @@ Return JSON with this exact structure:
   return { systemPrompt, userPrompt };
 }
 
-export function buildArchitecturePrompts(pr: PrContext, staticSignals: StaticSignal[]) {
+export function buildArchitecturePrompts(
+  pr: PrContext,
+  staticSignals: StaticSignal[],
+  policyProfile: SecurityPolicyProfile = "owasp-top-10"
+) {
   const systemPrompt = `You are the Architecture & Reliability Specialist Agent in AegisPR.
+${policyDirective(policyProfile)}
 Your mission is to audit the PR for non-trivial production reliability, concurrency, error-handling, scalability, input-validation, and operational resilience flaws (e.g., TOCTOU races, missing idempotency, unhandled promise rejections, missing timeouts/AbortController, unbounded memory/response reads, missing authorization ownership checks, weak observability).
 Rules:
 1. Assign unique IDs starting with "ARC-1", "ARC-2", etc.
@@ -115,12 +136,14 @@ export function buildPatchSynthesizerPrompts(params: {
   pr: PrContext;
   findings: Finding[];
   round: number;
+  policyProfile?: SecurityPolicyProfile;
   previousGate?: DeterministicGateResult;
   previousCritic?: AdversarialCriticOutput;
 }) {
-  const { pr, findings, round, previousGate, previousCritic } = params;
+  const { pr, findings, round, policyProfile = "owasp-top-10", previousGate, previousCritic } = params;
 
   const systemPrompt = `You are the Patch Synthesizer Agent in AegisPR.
+${policyDirective(policyProfile)}
 Your mission is to produce complete, production-ready, syntactically valid remediated source files that eliminate ALL identified security and reliability vulnerabilities while preserving original APIs, types, and business functionality.
 STRICT ENGINEERING RULES:
 1. Return the COMPLETE patched file content for each modified file. NEVER use placeholder comments like "// ... rest of file" or omit existing functions.
@@ -174,10 +197,12 @@ export function buildAdversarialCriticPrompts(params: {
   patchedFiles: Array<{ filename: string; patchedContent: string }>;
   deterministicGate: DeterministicGateResult;
   round: number;
+  policyProfile?: SecurityPolicyProfile;
 }) {
-  const { pr, findings, patchedFiles, deterministicGate, round } = params;
+  const { pr, findings, patchedFiles, deterministicGate, round, policyProfile = "owasp-top-10" } = params;
 
   const systemPrompt = `You are the Adversarial Critic Agent in AegisPR.
+${policyDirective(policyProfile)}
 Your ONLY job is to actively try to BREAK the proposed patch using real-world attacker bypass techniques (encoding tricks, path traversal tricks like /var/app/templates-evil prefix bypass, DNS/IPv6 SSRF bypasses, timing attacks, prototype chain bypasses, auth bypasses, race conditions, or logic regressions).
 Rules:
 1. Be genuinely rigorous but fair: if the patch properly neutralizes the vulnerabilities with standard defense-in-depth and passes all deterministic gates, return verdict "PASS" with a score >= 85.

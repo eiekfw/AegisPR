@@ -1,4 +1,4 @@
-import { Finding, PrContext } from "../types";
+import { Finding, PrContext, SecurityPolicyProfile } from "../types";
 
 function mapSarifLevel(severity: Finding["severity"]): "error" | "warning" | "note" {
   if (severity === "CRITICAL" || severity === "HIGH") return "error";
@@ -6,7 +6,11 @@ function mapSarifLevel(severity: Finding["severity"]): "error" | "warning" | "no
   return "note";
 }
 
-export function generateSarifReport(pr: PrContext, findings: Finding[]): string {
+export function generateSarifReport(
+  pr: PrContext,
+  findings: Finding[],
+  policyProfile: SecurityPolicyProfile = "owasp-top-10"
+): string {
   const uniqueRules = new Map<string, Finding>();
   for (const f of findings) {
     if (!uniqueRules.has(f.cweId)) {
@@ -45,6 +49,7 @@ export function generateSarifReport(pr: PrContext, findings: Finding[]): string 
             properties: {
               prTitle: pr.title,
               prSource: pr.source,
+              policyProfile,
             },
           },
         ],

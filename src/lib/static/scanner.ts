@@ -6,6 +6,8 @@ import {
   SourceFileInput,
   StaticSignal,
 } from "../types";
+import { analyzeAstSecurity, checkTypeScriptSyntax } from "./astAnalyzer";
+import { runSandboxVerification } from "./sandboxVerifier";
 
 interface StaticRule {
   ruleId: string;
@@ -332,6 +334,7 @@ export function runDeterministicGate(
   }
 
   let hasAnyDiff = false;
+  let totalAstDiagnostics = 0;
   const mergedForScan: SourceFileInput[] = originalFiles.map((orig) => {
     const patched = patchedFiles.find((p) => p.filename === orig.filename);
     return patched
@@ -362,14 +365,25 @@ export function runDeterministicGate(
           : `Complete file verified (${patchedLineCount} lines).`,
     });
 
-    // Check 2: Balanced Syntax (JS/TS/JSON/Java/Go/C-like)
-    const syntax = checkBalancedSyntax(pf.patchedContent);
-    checks.push({
-      name: "Structural Syntax Balance Check",
-      filename: pf.filename,
-      passed: syntax.valid,
-      detail: syntax.reason,
-    });
+    // Check 2: Real TypeScript Compiler AST Syntax Check (with delimiter balance fallback for non-JS/TS)
+    const astSyntax = checkTypeScriptSyntax(pf.filename, pf.patchedContent);
+    totalAstDiagnostics += astSyntax.diagnostics.length;
+    if (astSyntax.applicable) {
+      checks.push({
+        name: "TypeScript Compiler AST Syntax Gate",
+        filename: pf.filename,
+        passed: astSyntax.valid,
+        detail: astSyntax.summary,
+      });
+    } else {
+      const syntax = checkBalancedSyntax(pf.patchedContent);
+      checks.push({
+        name: "Structural Syntax Balance Check",
+        filename: pf.filename,
+        passed: syntax.valid,
+        detail: syntax.reason,
+      });
+    }
   }
 
   checks.push({
@@ -380,21 +394,36 @@ export function runDeterministicGate(
       : "No effective modifications detected relative to original files.",
   });
 
-  // Check 3: Post-patch deterministic static regression scan
+  // Check 3: Post-patch deterministic static + TypeScript AST security regression scan
   const residualSignals = scanFilesDeterministically(mergedForScan);
+  const astHitsSummary: string[] = [];
+  let totalAstNodes = 0;
+  for (const file of mergedForScan) {
+    const astRes = analyzeAstSecurity(file.filename, file.content);
+    totalAstNodes += astRes.nodeCount;
+    for (const hit of astRes.hits) {
+      if (hit.severity === "CRITICAL" || hit.severity === "HIGH") {
+        astHitsSummary.push(`${hit.ruleId} (${hit.cweId}) in ${file.filename}:${hit.line}`);
+      }
+    }
+  }
+
   const residualCriticalOrHigh = residualSignals.filter(
     (s) => s.severity === "CRITICAL" || s.severity === "HIGH"
   );
 
+  const combinedResidualIssues = [
+    ...residualCriticalOrHigh.map((s) => `${s.ruleId} (${s.cweId}) in ${s.filename}:${s.line}`),
+    ...astHitsSummary.filter((msg) => !residualCriticalOrHigh.some((s) => msg.includes(s.cweId))),
+  ];
+
   checks.push({
-    name: "Post-Patch Static Sink Elimination",
-    passed: residualCriticalOrHigh.length === 0,
+    name: "Post-Patch Static & AST Sink Elimination",
+    passed: combinedResidualIssues.length === 0,
     detail:
-      residualCriticalOrHigh.length === 0
-        ? `0 CRITICAL/HIGH deterministic vulnerability sinks remain (eliminated ${originalSignals.length} baseline signal(s)).`
-        : `${residualCriticalOrHigh.length} CRITICAL/HIGH static sink(s) still present: ${residualCriticalOrHigh
-            .map((s) => `${s.ruleId} (${s.cweId}) in ${s.filename}:${s.line}`)
-            .join("; ")}`,
+      combinedResidualIssues.length === 0
+        ? `0 CRITICAL/HIGH static or AST vulnerability sinks remain (${totalAstNodes} AST nodes walked; eliminated ${originalSignals.length} baseline signal(s)).`
+        : `${combinedResidualIssues.length} CRITICAL/HIGH sink(s) still present: ${combinedResidualIssues.join("; ")}`,
   });
 
   const passed = checks.every((c) => c.passed);
@@ -402,5 +431,43 @@ export function runDeterministicGate(
     passed,
     residualSignals,
     checks,
+    astDiagnosticsCount: totalAstDiagnostics,
+    sandboxProbes: [],
+  };
+}
+
+/**
+ * Full async Stage 4 gate: executes synchronous AST + static sink checks PLUS
+ * live isolated Node VM exploit probes (BEFORE: EXPLOITED -> AFTER: NEUTRALIZED).
+ */
+export async function runFullVerificationGate(
+  originalFiles: SourceFileInput[],
+  patchedFiles: PatchedFile[],
+  originalSignals: StaticSignal[]
+): Promise<DeterministicGateResult> {
+  const baseGate = runDeterministicGate(originalFiles, patchedFiles, originalSignals);
+  const sandboxProbes = await runSandboxVerification(originalFiles, patchedFiles);
+
+  if (sandboxProbes.length > 0) {
+    const failedProbes = sandboxProbes.filter((p) => !p.neutralized);
+    const exploitedBefore = sandboxProbes.filter((p) => p.originalExploited).length;
+    const neutralizedCount = sandboxProbes.filter((p) => p.neutralized).length;
+
+    baseGate.checks.push({
+      name: "Isolated VM Exploit Sandbox Proof",
+      passed: failedProbes.length === 0,
+      detail:
+        failedProbes.length === 0
+          ? `${neutralizedCount}/${sandboxProbes.length} live exploit probes NEUTRALIZED in isolated Node VM (${exploitedBefore} confirmed exploitable before patch -> 0 after patch).`
+          : `${failedProbes.length} live exploit probe(s) STILL SUCCEED against patched code: ${failedProbes
+              .map((p) => `${p.probeId} (${p.cweId}): ${p.patchedEvidence}`)
+              .join("; ")}`,
+    });
+  }
+
+  return {
+    ...baseGate,
+    sandboxProbes,
+    passed: baseGate.checks.every((c) => c.passed),
   };
 }

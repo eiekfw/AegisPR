@@ -147,6 +147,7 @@ export async function POST(req: NextRequest) {
         await runAuditPipeline({
           pr: prContext,
           mode: body.mode,
+          policyProfile: body.policyProfile,
           maxRefinementRounds: body.maxRefinementRounds,
           llm,
           onEvent: send,

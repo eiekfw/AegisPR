@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 
+export type SecurityPolicyProfile = "owasp-top-10" | "fintech-pci" | "zero-trust";
+
 export type AgentNodeId =
   | "ingestor"
   | "static_scanner"
@@ -96,10 +98,26 @@ export interface DeterministicCheckItem {
   filename?: string;
 }
 
+export interface SandboxProbeResult {
+  probeId: string;
+  cweId: string;
+  title: string;
+  filename: string;
+  payload: string;
+  originalExploited: boolean;
+  originalEvidence: string;
+  patchedExploited: boolean;
+  patchedEvidence: string;
+  neutralized: boolean;
+  durationMs: number;
+}
+
 export interface DeterministicGateResult {
   passed: boolean;
   residualSignals: StaticSignal[];
   checks: DeterministicCheckItem[];
+  astDiagnosticsCount?: number;
+  sandboxProbes?: SandboxProbeResult[];
 }
 
 export const AdversarialCriticOutputSchema = z.object({
@@ -145,6 +163,7 @@ export interface LlmTelemetry {
 export interface AuditReport {
   runId: string;
   mode: "full-multi-agent" | "static-only";
+  policyProfile?: SecurityPolicyProfile;
   startedAt: string;
   completedAt: string;
   totalDurationMs: number;
@@ -245,6 +264,7 @@ export const AuditRequestSchema = z.object({
   customFilename: z.string().max(120).optional(),
   customCode: z.string().max(40000).optional(),
   mode: z.enum(["full-multi-agent", "static-only"]).default("full-multi-agent"),
+  policyProfile: z.enum(["owasp-top-10", "fintech-pci", "zero-trust"]).default("owasp-top-10"),
   maxRefinementRounds: z.number().int().min(1).max(3).default(2),
 });
 

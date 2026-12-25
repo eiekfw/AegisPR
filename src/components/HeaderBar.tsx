@@ -11,6 +11,7 @@ import {
   X,
   Github,
 } from "lucide-react";
+import { SecurityPolicyProfile } from "@/lib/types";
 
 interface HeaderBarProps {
   healthLoaded: boolean;
@@ -21,6 +22,8 @@ interface HeaderBarProps {
   onByokKeyChange: (key: string) => void;
   mode: "full-multi-agent" | "static-only";
   onModeChange: (mode: "full-multi-agent" | "static-only") => void;
+  policyProfile: SecurityPolicyProfile;
+  onPolicyProfileChange: (profile: SecurityPolicyProfile) => void;
   maxRounds: number;
   onMaxRoundsChange: (rounds: number) => void;
 }
@@ -34,6 +37,8 @@ export function HeaderBar({
   onByokKeyChange,
   mode,
   onModeChange,
+  policyProfile,
+  onPolicyProfileChange,
   maxRounds,
   onMaxRoundsChange,
 }: HeaderBarProps) {
@@ -59,8 +64,8 @@ export function HeaderBar({
             <h1 className="font-mono text-base font-bold tracking-tight text-slate-50">
               AEGIS<span className="text-emerald-400">/</span>PR
             </h1>
-            <span className="hidden rounded border border-carbon-600 bg-carbon-850 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-300 sm:inline-block">
-              v1.0
+            <span className="hidden rounded border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300 sm:inline-block">
+              v2.0
             </span>
             <span className="hidden border-l border-carbon-700 pl-2.5 text-xs text-slate-400 xl:inline">
               Forensic Multi-Agent PR Security &amp; Adversarial Patch Workbench
@@ -189,7 +194,7 @@ export function HeaderBar({
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-[11px] text-slate-400">Execution Mode</label>
                   <select
@@ -199,6 +204,18 @@ export function HeaderBar({
                   >
                     <option value="full-multi-agent">Full Multi-Agent</option>
                     <option value="static-only">Static Pre-Scan Only</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] text-slate-400">Security Policy</label>
+                  <select
+                    value={policyProfile}
+                    onChange={(e) => onPolicyProfileChange(e.target.value as SecurityPolicyProfile)}
+                    className="w-full rounded-md border border-carbon-600 bg-carbon-900 px-2 py-1.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="owasp-top-10">OWASP Top 10</option>
+                    <option value="fintech-pci">Fintech &amp; PCI-DSS</option>
+                    <option value="zero-trust">Strict Zero-Trust</option>
                   </select>
                 </div>
                 <div>

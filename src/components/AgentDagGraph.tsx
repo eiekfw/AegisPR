@@ -36,7 +36,7 @@ const NODE_META: Record<
   red_team: { title: "Red-Team Agent", subtitle: "Exploit PoC Synthesis", icon: Swords },
   architecture: { title: "Architecture Agent", subtitle: "Concurrency & Resilience", icon: Cpu },
   patch_synthesizer: { title: "Patch Synthesizer", subtitle: "Multi-File Remediation", icon: Wrench },
-  deterministic_gate: { title: "Deterministic Gate", subtitle: "Syntax + Zero-Sink Check", icon: ShieldCheck },
+  deterministic_gate: { title: "AST + VM Sandbox Gate", subtitle: "TS Compiler + Live Exploit", icon: ShieldCheck },
   adversarial_critic: { title: "Adversarial Critic", subtitle: "Bypass Payload Red-Team", icon: Skull },
   report_synthesizer: { title: "Artifact Exporter", subtitle: "SARIF 2.1 + Git Patch", icon: FileOutput },
 };
@@ -178,7 +178,7 @@ export function AgentDagGraph({
             Multi-Agent Execution Pipeline &amp; Adversarial Verification Loop
           </h2>
           <p className="text-xs text-slate-400">
-            Deterministic CWE pre-scan, concurrent Red-Team &amp; Architecture fan-out, and closed-loop patch verification
+            Deterministic CWE pre-scan, concurrent Red-Team &amp; Architecture fan-out, TypeScript AST + isolated VM exploit verification
           </p>
         </div>
 
