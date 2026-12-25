@@ -598,14 +598,14 @@ export function PatchDiffViewer({ rounds, originalFiles = [] }: PatchDiffViewerP
                 </div>
 
                 <div className="max-h-[460px] overflow-auto font-mono text-[10.5px] leading-relaxed">
-                  <div className="min-w-[640px]">
+                  <div className="min-w-0">
                     {rows.map((row, idx) => (
                       <div
                         key={idx}
-                        className="grid grid-cols-2 divide-x divide-carbon-800 border-b border-carbon-900/60"
+                        className="grid grid-cols-1 divide-y divide-carbon-800/60 border-b border-carbon-900/60 md:grid-cols-2 md:divide-x md:divide-y-0"
                       >
                         <div
-                          className={`flex gap-2 px-2 py-0.5 whitespace-pre ${
+                          className={`flex min-w-0 gap-2 overflow-hidden px-2 py-0.5 ${
                             row.leftType === "removed"
                               ? "bg-rose-500/15 text-rose-200"
                               : row.leftType === "empty"
@@ -619,10 +619,10 @@ export function PatchDiffViewer({ rounds, originalFiles = [] }: PatchDiffViewerP
                           <span className="w-3 shrink-0 select-none text-rose-400">
                             {row.leftType === "removed" ? "-" : " "}
                           </span>
-                          <span className="min-w-0">{row.leftText || " "}</span>
+                          <span className="min-w-0 flex-1 whitespace-pre-wrap break-all">{row.leftText || " "}</span>
                         </div>
                         <div
-                          className={`flex gap-2 px-2 py-0.5 whitespace-pre ${
+                          className={`flex min-w-0 gap-2 overflow-hidden px-2 py-0.5 ${
                             row.rightType === "added"
                               ? "bg-emerald-500/15 text-emerald-200"
                               : row.rightType === "empty"
@@ -636,7 +636,7 @@ export function PatchDiffViewer({ rounds, originalFiles = [] }: PatchDiffViewerP
                           <span className="w-3 shrink-0 select-none text-emerald-400">
                             {row.rightType === "added" ? "+" : " "}
                           </span>
-                          <span className="min-w-0">{row.rightText || " "}</span>
+                          <span className="min-w-0 flex-1 whitespace-pre-wrap break-all">{row.rightText || " "}</span>
                         </div>
                       </div>
                     ))}

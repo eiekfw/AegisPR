@@ -131,14 +131,14 @@ export function AgentDagGraph({
     return (
       <div
         key={id}
-        className={`rounded-md border p-2.5 transition-colors duration-200 ${st.border}`}
+        className={`min-w-0 overflow-hidden rounded-md border p-2.5 transition-colors duration-200 ${st.border}`}
       >
-        <div className="flex items-start justify-between gap-1.5">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-1.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-carbon-700 bg-carbon-900">
               <Icon className={`h-3.5 w-3.5 ${st.icon}`} />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="truncate text-xs font-semibold text-slate-100">{meta.title}</div>
               <div className="truncate text-[10px] text-slate-500">{meta.subtitle}</div>
             </div>
@@ -212,10 +212,10 @@ export function AgentDagGraph({
       {/* 4-Stage Topology with SVG Connectors */}
       <div className="grid gap-3 xl:grid-cols-12">
         {/* Stage 1 */}
-        <div className="space-y-2 rounded-md border border-carbon-700/80 bg-carbon-950/40 p-2.5 xl:col-span-3">
-          <div className="flex items-center justify-between font-mono text-[10px] font-semibold text-slate-400">
+        <div className="min-w-0 space-y-2 rounded-md border border-carbon-700/80 bg-carbon-950/40 p-2.5 xl:col-span-3">
+          <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-[10px] font-semibold text-slate-400">
             <span>Stage 1 · Deterministic</span>
-            <span className="text-slate-600">0 LLM</span>
+            <span className="shrink-0 text-slate-600">0 LLM</span>
           </div>
           {renderNode("ingestor")}
           <div className="flex justify-center">

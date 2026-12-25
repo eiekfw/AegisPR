@@ -265,4 +265,30 @@ describe("Isolated Node VM Exploit Sandbox Verifier", () => {
     expect(sandboxCheck?.passed).toBe(false);
     expect(sandboxCheck?.detail).toContain("PROBE-PROTO-POLLUTION");
   });
+
+  it("recognizes safe recursive-descent formula parser returning 0 fallback as NEUTRALIZED for CWE-95", async () => {
+    const preset4 = PRESET_SCENARIOS.find((p) => p.id === "prototype-pollution-xss")!;
+    const safeReturningZero = `
+      export function evaluateBadgeFormula(formula: string, metrics: Record<string, number>): number {
+        if (!/^[a-zA-Z0-9_+\\-*/().\\s]+$/.test(formula)) return 0;
+        return metrics[formula.trim()] ?? 0;
+      }
+    `;
+    const res = await runCustomSandboxProbe({
+      originalFiles: preset4.pr.files,
+      patchedFiles: [
+        {
+          filename: "src/lib/themeWidget.ts",
+          patchedContent: safeReturningZero,
+          rationale: "Safe fallback returning 0 without eval/Function",
+          addressedFindingIds: ["SEC-2"],
+        },
+      ],
+      probeId: "PROBE-DYNAMIC-EVAL-RCE",
+      customPayload: 'constructor.constructor("return 1337")()',
+    });
+    expect(res.originalExploited).toBe(true);
+    expect(res.patchedExploited).toBe(false);
+    expect(res.neutralized).toBe(true);
+  });
 });

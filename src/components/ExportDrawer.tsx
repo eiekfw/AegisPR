@@ -214,7 +214,7 @@ jobs:
                       <span>
                         <code>{p.cweId}</code> {p.title}
                       </span>
-                      <span className="text-emerald-300">
+                      <span className={p.neutralized ? "text-emerald-300" : "text-rose-300"}>
                         {p.originalExploited ? "EXPLOITED" : "SAFE"} &rarr;{" "}
                         {p.neutralized ? "NEUTRALIZED" : "FAILED"}
                       </span>
@@ -238,8 +238,8 @@ jobs:
                 <tbody className="divide-y divide-carbon-800">
                   {report.findings.map((f) => (
                     <tr key={f.id}>
-                      <td className="px-3 py-2 text-slate-300">{f.id}</td>
-                      <td className="px-3 py-2">
+                      <td className="whitespace-nowrap px-3 py-2 text-slate-300">{f.id}</td>
+                      <td className="whitespace-nowrap px-3 py-2">
                         <span
                           className={
                             f.severity === "CRITICAL"
@@ -252,8 +252,8 @@ jobs:
                           {f.severity}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-emerald-300">{f.cweId}</td>
-                      <td className="px-3 py-2 text-slate-400">
+                      <td className="whitespace-nowrap px-3 py-2 text-emerald-300">{f.cweId}</td>
+                      <td className="whitespace-nowrap px-3 py-2 text-slate-400">
                         {f.filename}:{f.lineStart}
                       </td>
                       <td className="px-3 py-2 font-sans text-slate-200">{f.title}</td>

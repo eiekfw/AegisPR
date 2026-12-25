@@ -286,20 +286,27 @@ async function executeSingleProbe(
       }
       try {
         const result = fn(payload, { score: 10, bonus: 5 });
-        if (
+        const hasDynamicSink = /\b(?:new\s+Function\s*\(|eval\s*\()/.test(code);
+        const returnMatch = payload.match(/return\s+(\d+)/i);
+        const expectedInjectedNum = returnMatch ? Number(returnMatch[1]) : 1337;
+        const payloadExecuted =
           result === 1337 ||
-          (typeof result === "number" &&
+          (returnMatch !== null && result === expectedInjectedNum && expectedInjectedNum !== 0) ||
+          (hasDynamicSink &&
+            typeof result === "number" &&
             !Number.isNaN(result) &&
-            /(?:constructor|return|function|process|global|eval|=>|;)/i.test(payload))
-        ) {
+            result !== 0 &&
+            /(?:constructor|return|function|process|global|eval|=>|;)/i.test(payload));
+
+        if (payloadExecuted) {
           return {
             exploited: true,
-            evidence: `Arbitrary JS payload executed inside formula engine! Returned: ${String(result)}`,
+            evidence: `Arbitrary JS payload executed inside formula engine! Returned injected value: ${String(result)}`,
           };
         }
         return {
           exploited: false,
-          evidence: `Payload neutralized (returned safe value: ${String(result)}).`,
+          evidence: `RCE payload neutralized safely (returned safe fallback ${String(result)}, arbitrary JS did not execute).`,
         };
       } catch (err) {
         return {
